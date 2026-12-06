@@ -69,7 +69,7 @@ fun LeftSide(
                 }
 
                 items(4) {
-                    CategoryHome()
+                    CategoryHome(categoryName = "Beauty", slug = "beauty")
                 }
             }
         }

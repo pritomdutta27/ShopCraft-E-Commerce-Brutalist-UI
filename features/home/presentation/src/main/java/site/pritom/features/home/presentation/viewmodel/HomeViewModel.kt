@@ -1,5 +1,6 @@
 package site.pritom.features.home.presentation.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -17,7 +18,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import site.prito.dutta.core.common.NetworkResult
 import site.pritom.features.home.domain.model.Product
+import site.pritom.features.home.domain.usecase.GetCategoryUseCase
 import site.pritom.features.home.domain.usecase.GetProductListUseCase
 import site.pritom.features.home.presentation.state.ProductListUiState
 import javax.inject.Inject
@@ -27,10 +30,32 @@ import kotlin.time.Duration.Companion.milliseconds
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getProductListUseCase: GetProductListUseCase,
+    private val getCategoryUseCase: GetCategoryUseCase,
 ) : ViewModel() {
+
+    private val _productCategory = MutableStateFlow(ProductListUiState())
+    val productCategory = _productCategory.asStateFlow()
 
     val products: Flow<PagingData<Product>> =
         getProductListUseCase()
             .cachedIn(viewModelScope)
+
+    val totalCount: StateFlow<Int> = getProductListUseCase.getTotalLoadedListItem()
+
+
+    fun getCategory(){
+        viewModelScope.launch {
+            when(val res = getCategoryUseCase()){
+                is NetworkResult.Error -> {
+
+                }
+                is NetworkResult.Success -> {
+                    _productCategory.update { it.copy(productCategory = res.data + it.productCategory) }
+
+                    Log.e("getCategory", "getCategory: ${res.data}" )
+                }
+            }
+        }
+    }
 
 }

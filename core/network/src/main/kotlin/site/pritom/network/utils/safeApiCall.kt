@@ -48,3 +48,11 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T
         NetworkResult.Error(NetworkError.Unknown(e))
     }
 }
+
+
+inline fun <T, R> NetworkResult<T>.map(transform: (T) -> R): NetworkResult<R> {
+    return when (this) {
+        is NetworkResult.Success -> NetworkResult.Success(transform(data))
+        is NetworkResult.Error -> this
+    }
+}

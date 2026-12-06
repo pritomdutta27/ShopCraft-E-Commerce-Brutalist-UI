@@ -15,7 +15,10 @@ import site.pritom.designsystems.BrutalistContainer
 
 
 @Composable
-fun CategoryHome() {
+fun CategoryHome(
+    categoryName: String,
+    slug: String,
+) {
     BrutalistContainer(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     ) {
@@ -25,13 +28,13 @@ fun CategoryHome() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Categories",
+                text = categoryName,
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.Black
             )
 
             Text(
-                text = "(Beauty, Home)",
+                text = "($slug)",
                 color = Color.Black.copy(alpha = 0.5f),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal)
             )
@@ -42,5 +45,5 @@ fun CategoryHome() {
 @Preview(showBackground = true)
 @Composable
 fun CategoryHomePreview() {
-    CategoryHome()
+    CategoryHome(categoryName = "Beauty", slug = "beauty")
 }

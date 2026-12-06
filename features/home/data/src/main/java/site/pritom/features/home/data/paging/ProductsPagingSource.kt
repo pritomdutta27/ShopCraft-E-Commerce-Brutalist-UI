@@ -4,13 +4,11 @@ import android.util.Log
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import kotlinx.coroutines.delay
-import retrofit2.HttpException
 import site.prito.dutta.core.common.NetworkResult
 import site.pritom.features.home.data.datasource.ProductRemoteDataSource
 import site.pritom.features.home.data.mapper.toDomainProduct
 import site.pritom.features.home.domain.model.Product
 import site.pritom.network.utils.safeApiCall
-import java.io.IOException
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val STARTING_KEY = 0
@@ -18,6 +16,7 @@ private const val LOAD_DELAY_MILLIS = 3_000L
 
 class ProductsPagingSource(
     private val api: ProductRemoteDataSource,
+    private val onTotalLoaded: (Int) -> Unit = {}
 ) : PagingSource<Int, Product>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Product> {
@@ -29,9 +28,9 @@ class ProductsPagingSource(
                 api.getProductList(limit = limit, skip = skip)
             }
 
-//            if (skip > 0) {
-//                delay(LOAD_DELAY_MILLIS.milliseconds)
-//            }
+            if (skip > 0) {
+                delay(LOAD_DELAY_MILLIS.milliseconds)
+            }
 
             when (response) {
                 is NetworkResult.Error -> {
@@ -41,6 +40,7 @@ class ProductsPagingSource(
                 is NetworkResult.Success -> {
                     val body = response.data
                     val products = body.products.map { it.toDomainProduct() }
+                    onTotalLoaded(body.total)
 
                     LoadResult.Page(
                         data = products,

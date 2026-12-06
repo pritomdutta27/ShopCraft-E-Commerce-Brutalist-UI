@@ -18,6 +18,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,19 +46,23 @@ import site.pritom.features.home.presentation.viewmodel.HomeViewModel
 fun HomeScreenForPhone(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel,
-){
+) {
 
-    val products = viewModel.products
-        .collectAsLazyPagingItems()
+    val products = viewModel.products.collectAsLazyPagingItems()
+    val productsCategory = viewModel.productCategory.collectAsState().value.productCategory
+    val totalItem by viewModel.totalCount.collectAsStateWithLifecycle()
 
     val pullToRefreshState = rememberPullToRefreshState()
 
-    val isRefreshing =
-        products.loadState.refresh is LoadState.Loading
+    val isRefreshing = products.loadState.refresh is LoadState.Loading
 
     val refreshHeight = 150.dp
 
     val density = LocalDensity.current
+
+    LaunchedEffect(Unit) {
+        viewModel.getCategory()
+    }
 
     /*
      * How much the content should move down.
@@ -78,6 +84,7 @@ fun HomeScreenForPhone(
                             1f,
                         )
             }
+
             else -> 0.dp
         },
         animationSpec = tween(
@@ -160,7 +167,7 @@ fun HomeScreenForPhone(
                         GridItemSpan(maxLineSpan)
                     },
                 ) {
-                    SubHome(totalItem = products.itemCount)
+                    SubHome(totalItem = totalItem)
                 }
 
                 // -----------------------------------------------------
@@ -184,8 +191,15 @@ fun HomeScreenForPhone(
                             FilterItem()
                         }
 
-                        items(4) {
-                            CategoryHome()
+                        items(
+                            count = productsCategory.size,
+                            key = { index -> productsCategory[index].slug }
+                        ) { index ->
+
+                            CategoryHome(
+                                categoryName = productsCategory[index].name,
+                                slug = productsCategory[index].slug
+                            )
                         }
                     }
                 }
@@ -196,7 +210,7 @@ fun HomeScreenForPhone(
 
                 items(
                     count = products.itemCount,
-                    key =  products.itemKey { it.id },
+                    key = products.itemKey { it.id },
                 ) { index ->
 
                     val product = products[index]
@@ -241,7 +255,7 @@ fun HomeScreenForPhone(
                 // -----------------------------------------------------
 
 
-                when(products.loadState.append){
+                when (products.loadState.append) {
                     LoadState.Loading -> {
                         item(
                             span = {
@@ -255,6 +269,7 @@ fun HomeScreenForPhone(
                             )
                         }
                     }
+
                     else -> UInt
                 }
 
