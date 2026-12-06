@@ -10,6 +10,7 @@ android {
 dependencies {
     implementation(project(":features:home:domain"))
     implementation(libs.androidx.compose.material3.window.size.class1)
+    implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.material3.adaptive)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.palette.ktx)

@@ -33,4 +33,6 @@ class HomeViewModel @Inject constructor(
         getProductListUseCase()
             .cachedIn(viewModelScope)
 
+    val totalCount: StateFlow<Int> = getProductListUseCase.getTotalLoadedListItem()
+
 }

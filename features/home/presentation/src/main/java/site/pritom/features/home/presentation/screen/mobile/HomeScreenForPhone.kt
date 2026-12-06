@@ -18,6 +18,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,17 +48,17 @@ fun HomeScreenForPhone(
     viewModel: HomeViewModel,
 ){
 
-    val products = viewModel.products
-        .collectAsLazyPagingItems()
+    val products = viewModel.products.collectAsLazyPagingItems()
+    val totalItem by viewModel.totalCount.collectAsStateWithLifecycle()
 
     val pullToRefreshState = rememberPullToRefreshState()
 
-    val isRefreshing =
-        products.loadState.refresh is LoadState.Loading
+    val isRefreshing = products.loadState.refresh is LoadState.Loading
 
     val refreshHeight = 150.dp
 
     val density = LocalDensity.current
+
 
     /*
      * How much the content should move down.
@@ -160,7 +162,7 @@ fun HomeScreenForPhone(
                         GridItemSpan(maxLineSpan)
                     },
                 ) {
-                    SubHome(totalItem = products.itemCount)
+                    SubHome(totalItem = totalItem)
                 }
 
                 // -----------------------------------------------------
