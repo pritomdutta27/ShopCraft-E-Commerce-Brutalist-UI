@@ -41,23 +41,23 @@ fun FilterItem() {
             )
 
             Text(
-                text = "Filter",
+                text = "All",
                 style = MaterialTheme.typography.titleMedium
             )
 
-            Box(
-                modifier = Modifier
-                    .size(20.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "2",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color.White
-                )
-            }
+//            Box(
+//                modifier = Modifier
+//                    .size(20.dp)
+//                    .clip(RoundedCornerShape(50))
+//                    .background(Color.Black),
+//                contentAlignment = Alignment.Center
+//            ) {
+//                Text(
+//                    text = "2",
+//                    style = MaterialTheme.typography.labelSmall,
+//                    color = Color.White
+//                )
+//            }
 
         }
     }

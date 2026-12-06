@@ -4,7 +4,7 @@ import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Query
 import site.pritom.features.home.data.model.ResponseProductList
-import site.pritom.features.home.data.model.category.ProductCategoryModel
+import site.pritom.features.home.data.model.category.ProductCategoryDTO
 
 /** Created by Pritom Dutta on 1/10/26 */
 interface ProductApiService {
@@ -16,5 +16,5 @@ interface ProductApiService {
 
     @GET("/products/categories")
     suspend fun getProductCategories(
-    ): Response<List<ProductCategoryModel>>
+    ): Response<List<ProductCategoryDTO>>
 }

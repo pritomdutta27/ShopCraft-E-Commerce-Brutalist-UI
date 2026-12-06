@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ProductCategoryModel(
+data class ProductCategoryDTO(
     @SerialName("name")
     val name: String,
     @SerialName("slug")

@@ -46,9 +46,10 @@ import site.pritom.features.home.presentation.viewmodel.HomeViewModel
 fun HomeScreenForPhone(
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel,
-){
+) {
 
     val products = viewModel.products.collectAsLazyPagingItems()
+    val productsCategory = viewModel.productCategory.collectAsState().value.productCategory
     val totalItem by viewModel.totalCount.collectAsStateWithLifecycle()
 
     val pullToRefreshState = rememberPullToRefreshState()
@@ -59,6 +60,9 @@ fun HomeScreenForPhone(
 
     val density = LocalDensity.current
 
+    LaunchedEffect(Unit) {
+        viewModel.getCategory()
+    }
 
     /*
      * How much the content should move down.
@@ -80,6 +84,7 @@ fun HomeScreenForPhone(
                             1f,
                         )
             }
+
             else -> 0.dp
         },
         animationSpec = tween(
@@ -186,8 +191,15 @@ fun HomeScreenForPhone(
                             FilterItem()
                         }
 
-                        items(4) {
-                            CategoryHome()
+                        items(
+                            count = productsCategory.size,
+                            key = { index -> productsCategory[index].slug }
+                        ) { index ->
+
+                            CategoryHome(
+                                categoryName = productsCategory[index].name,
+                                slug = productsCategory[index].slug
+                            )
                         }
                     }
                 }
@@ -198,7 +210,7 @@ fun HomeScreenForPhone(
 
                 items(
                     count = products.itemCount,
-                    key =  products.itemKey { it.id },
+                    key = products.itemKey { it.id },
                 ) { index ->
 
                     val product = products[index]
@@ -243,7 +255,7 @@ fun HomeScreenForPhone(
                 // -----------------------------------------------------
 
 
-                when(products.loadState.append){
+                when (products.loadState.append) {
                     LoadState.Loading -> {
                         item(
                             span = {
@@ -257,6 +269,7 @@ fun HomeScreenForPhone(
                             )
                         }
                     }
+
                     else -> UInt
                 }
 
