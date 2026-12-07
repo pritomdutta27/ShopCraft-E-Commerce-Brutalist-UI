@@ -1,5 +1,6 @@
 package site.pritom.features.home.presentation.screen.mobile
 
+import android.util.Log
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -188,17 +189,23 @@ fun HomeScreenForPhone(
                         ),
                     ) {
                         item {
-                            FilterItem()
+                            FilterItem(
+
+                            )
                         }
 
                         items(
                             count = productsCategory.size,
                             key = { index -> productsCategory[index].slug }
                         ) { index ->
-
+                            val category = productsCategory[index]
                             CategoryHome(
-                                categoryName = productsCategory[index].name,
-                                slug = productsCategory[index].slug
+                                categoryName = category.name,
+                                slug = category.slug,
+                                isSelected = category.isSelected,
+                                onClickItem = {
+                                    viewModel.selectCategoryFilter(index)
+                                }
                             )
                         }
                     }
