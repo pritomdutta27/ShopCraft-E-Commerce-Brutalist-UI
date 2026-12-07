@@ -69,7 +69,9 @@ fun LeftSide(
                 }
 
                 items(4) {
-                    CategoryHome(categoryName = "Beauty", slug = "beauty")
+                    CategoryHome(categoryName = "Beauty", slug = "beauty", onClickItem = {
+
+                    })
                 }
             }
         }

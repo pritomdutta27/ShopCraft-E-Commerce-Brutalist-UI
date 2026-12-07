@@ -24,6 +24,7 @@ import site.pritom.features.home.domain.usecase.GetCategoryUseCase
 import site.pritom.features.home.domain.usecase.GetProductListUseCase
 import site.pritom.features.home.presentation.state.ProductListUiState
 import javax.inject.Inject
+import kotlin.collections.plus
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Created by Pritom Dutta on 1/10/26 */
@@ -43,19 +44,34 @@ class HomeViewModel @Inject constructor(
     val totalCount: StateFlow<Int> = getProductListUseCase.getTotalLoadedListItem()
 
 
-    fun getCategory(){
+    fun getCategory() {
         viewModelScope.launch {
-            when(val res = getCategoryUseCase()){
+            when (val res = getCategoryUseCase()) {
                 is NetworkResult.Error -> {
 
                 }
+
                 is NetworkResult.Success -> {
                     _productCategory.update { it.copy(productCategory = res.data + it.productCategory) }
-
-                    Log.e("getCategory", "getCategory: ${res.data}" )
                 }
             }
         }
     }
+
+    fun selectCategoryFilter(indexFilter: Int) {
+        _productCategory.update { currentState ->
+            val updatedList = currentState.productCategory.mapIndexed { index, category ->
+                if (index == indexFilter) {
+                    // Toggle selection for clicked category
+                    category.copy(isSelected = !category.isSelected)
+                } else {
+                    // Deselect all other categories (Single selection)
+                    category.copy(isSelected = false)
+                }
+            }
+            currentState.copy(productCategory = updatedList)
+        }
+    }
+
 
 }

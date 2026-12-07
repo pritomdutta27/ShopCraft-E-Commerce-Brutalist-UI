@@ -27,6 +27,7 @@ import site.pritom.designsystems.R
 @Composable
 fun FilterItem() {
     BrutalistContainer(
+        enabled = true,
         backgroundColor = Color(0xFF9BA3EB),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     ) {
