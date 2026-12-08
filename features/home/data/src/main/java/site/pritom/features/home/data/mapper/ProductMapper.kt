@@ -1,10 +1,10 @@
 package site.pritom.features.home.data.mapper
 
+import dev.pritom.paging.OffsetPage
 import site.prito.dutta.core.common.ext.firstLetterCapitalize
 import site.pritom.features.home.data.model.ProductDto
+import site.pritom.features.home.data.model.ResponseProductList
 import site.pritom.features.home.domain.model.Product
-import java.text.DecimalFormat
-import kotlin.math.ulp
 
 /** Created by Pritom Dutta on 1/10/26 */
 
@@ -21,5 +21,15 @@ fun ProductDto.toDomainProduct(): Product {
         discountPercentage = discountPercentage,
         stock = stock,
         isAvailabilityProduct = availabilityStatus,
+    )
+}
+
+fun ResponseProductList.toOffsetPage(): OffsetPage<Product> {
+
+    return OffsetPage(
+        items = products.map {
+            it.toDomainProduct()
+        },
+        total = total
     )
 }

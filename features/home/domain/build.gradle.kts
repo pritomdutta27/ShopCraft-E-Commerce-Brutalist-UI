@@ -9,7 +9,7 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
-
+    implementation(project(":core:paging"))
     /*
         *Pure Kotlin lib for domain layer
         *Pure Kotlin, zero Android UI dependencies

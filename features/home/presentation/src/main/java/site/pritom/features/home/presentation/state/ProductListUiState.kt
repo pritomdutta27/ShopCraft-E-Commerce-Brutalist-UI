@@ -7,5 +7,6 @@ data class ProductListUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isSuccess: Boolean = false,
+    val isAnyProductCategorySelected: Boolean = false,
     val productCategory: List<Category> = emptyList()
 )

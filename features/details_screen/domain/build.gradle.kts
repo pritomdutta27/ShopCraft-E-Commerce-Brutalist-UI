@@ -7,4 +7,6 @@ android {
 }
 
 dependencies {
+    //implementation(project(":features:details_screen:domain"))
+
 }

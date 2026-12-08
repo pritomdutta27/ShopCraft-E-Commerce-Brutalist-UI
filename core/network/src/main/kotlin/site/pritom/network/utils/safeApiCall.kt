@@ -56,3 +56,12 @@ inline fun <T, R> NetworkResult<T>.map(transform: (T) -> R): NetworkResult<R> {
         is NetworkResult.Error -> this
     }
 }
+
+fun <T> NetworkResult<T>.getOrThrow(): T {
+    return when (this) {
+        is NetworkResult.Success -> data
+        is NetworkResult.Error -> {
+            throw Exception(error.toString())
+        }
+    }
+}

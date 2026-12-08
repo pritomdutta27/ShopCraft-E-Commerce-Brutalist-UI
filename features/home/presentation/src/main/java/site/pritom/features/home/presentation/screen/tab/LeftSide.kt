@@ -65,7 +65,9 @@ fun LeftSide(
                 verticalItemSpacing = 10.dp,
             ) {
                 item {
-                    FilterItem()
+                    FilterItem(){
+
+                    }
                 }
 
                 items(4) {
