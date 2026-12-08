@@ -1,6 +1,7 @@
 package site.pritom.designsystems.components.loading.space
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
@@ -50,6 +51,7 @@ fun SpaceRefreshIndicator(
     }
 }
 
+@OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
 private fun SpacePlanet(
     isRefreshing: Boolean,

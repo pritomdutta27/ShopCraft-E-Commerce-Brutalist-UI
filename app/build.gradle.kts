@@ -5,9 +5,6 @@ plugins {
 
 android {
     namespace = "net.live.ent.shopcraftpremiume_commerce"
-    compileSdk {
-        version = release(37)
-    }
 
     buildTypes {
         release {
