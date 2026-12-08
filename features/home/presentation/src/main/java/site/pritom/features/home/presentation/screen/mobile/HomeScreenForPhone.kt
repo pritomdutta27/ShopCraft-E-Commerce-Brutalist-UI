@@ -50,8 +50,8 @@ fun HomeScreenForPhone(
 ) {
 
     val products = viewModel.products.collectAsLazyPagingItems()
-    val productsCategory = viewModel.productCategory.collectAsState().value.productCategory
-    val totalItem by viewModel.totalCount.collectAsStateWithLifecycle()
+    val productsCategory = viewModel.productCategory.collectAsState().value
+    val totalItem = viewModel.total.collectAsStateWithLifecycle().value
 
     val pullToRefreshState = rememberPullToRefreshState()
 
@@ -168,7 +168,7 @@ fun HomeScreenForPhone(
                         GridItemSpan(maxLineSpan)
                     },
                 ) {
-                    SubHome(totalItem = totalItem)
+                    SubHome(totalItem = totalItem ?: 0)
                 }
 
                 // -----------------------------------------------------
@@ -190,21 +190,24 @@ fun HomeScreenForPhone(
                     ) {
                         item {
                             FilterItem(
-
+                                isSelectedAnyItem = productsCategory.isAnyProductCategorySelected,
+                                onClickAll = {
+                                    viewModel.selectCategoryFilter(null)
+                                }
                             )
                         }
 
                         items(
-                            count = productsCategory.size,
-                            key = { index -> productsCategory[index].slug }
+                            count = productsCategory.productCategory.size,
+                            key = { index -> productsCategory.productCategory[index].slug }
                         ) { index ->
-                            val category = productsCategory[index]
+                            val category = productsCategory.productCategory[index]
                             CategoryHome(
                                 categoryName = category.name,
                                 slug = category.slug,
                                 isSelected = category.isSelected,
                                 onClickItem = {
-                                    viewModel.selectCategoryFilter(index)
+                                    viewModel.selectCategoryFilter(category.slug)
                                 }
                             )
                         }

@@ -25,11 +25,15 @@ import site.pritom.designsystems.R
 
 
 @Composable
-fun FilterItem() {
+fun FilterItem(
+    isSelectedAnyItem: Boolean = false,
+    onClickAll: ()-> Unit
+) {
     BrutalistContainer(
         enabled = true,
-        backgroundColor = Color(0xFF9BA3EB),
+        backgroundColor = if (isSelectedAnyItem) Color(0xFF009688) else Color(0xFF9BA3EB),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+        onClickItem = onClickAll
     ) {
 
         Row(
@@ -38,11 +42,13 @@ fun FilterItem() {
         ) {
             Icon(
                 painter = painterResource(R.drawable.filter_icon),
-                contentDescription = "Filter"
+                contentDescription = "Filter",
+                tint = Color.White,
             )
 
             Text(
                 text = "All",
+                color = Color.White,
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -68,5 +74,5 @@ fun FilterItem() {
 @Preview(showBackground = true)
 @Composable
 fun FilterItemPreview() {
-    FilterItem()
+    FilterItem(isSelectedAnyItem = false, onClickAll = {})
 }

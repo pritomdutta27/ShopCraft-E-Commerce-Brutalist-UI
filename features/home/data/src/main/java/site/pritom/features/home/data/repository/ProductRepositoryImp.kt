@@ -1,16 +1,14 @@
 package site.pritom.features.home.data.repository
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.PagingData
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
+import dev.pritom.paging.OffsetPagerFactory
+import dev.pritom.paging.PagingSession
 import site.pritom.features.home.data.datasource.ProductRemoteDataSource
-import site.pritom.features.home.data.paging.ProductsPagingSource
+import site.pritom.features.home.data.mapper.toOffsetPage
 import site.pritom.features.home.domain.model.Product
+import site.pritom.features.home.domain.model.ProductQuery
 import site.pritom.features.home.domain.repository.ProductRepository
+import site.pritom.network.utils.getOrThrow
+import site.pritom.network.utils.safeApiCall
 import javax.inject.Inject
 
 /** Created by Pritom Dutta on 1/10/26
@@ -19,24 +17,33 @@ import javax.inject.Inject
 
 class ProductRepositoryImpl @Inject constructor(
     private val remoteDataSource: ProductRemoteDataSource,
-    ) : ProductRepository {
+    private val pagerFactory: OffsetPagerFactory
+) : ProductRepository {
 
-    private val _totalCount = MutableStateFlow(0)
-    override val onTotalLoaded: StateFlow<Int> = _totalCount
+    override fun getProducts(
+        query: ProductQuery
+    ): PagingSession<Product> {
 
+        return pagerFactory.create { limit, offset ->
 
-    override fun getProducts(): Flow<PagingData<Product>> {
-        return Pager(
-            config = PagingConfig(pageSize = 20,
-                prefetchDistance = 5),
-            pagingSourceFactory = {
-                ProductsPagingSource(
-                    remoteDataSource,
-                    onTotalLoaded = { total->
-                        _totalCount.value = total
-                    }
-                )
-            },
-        ).flow
+            safeApiCall {
+                when (query) {
+
+                    ProductQuery.All ->
+                        remoteDataSource.getProductList(
+                            limit = limit,
+                            skip = offset
+                        )
+
+                    is ProductQuery.ByCategory ->
+                        remoteDataSource.getProductsByCategory(
+                            category = query.category,
+                            limit = limit,
+                            skip = offset
+                        )
+                }
+
+            }.getOrThrow().toOffsetPage()
+        }
     }
 }
