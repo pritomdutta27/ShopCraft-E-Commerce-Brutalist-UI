@@ -8,5 +8,8 @@ android {
 
 dependencies {
     implementation(libs.androidx.paging.runtime)
+
+    testImplementation(kotlin("test"))
     testImplementation(libs.androidx.paging.common)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
