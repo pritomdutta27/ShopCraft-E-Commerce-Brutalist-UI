@@ -6,8 +6,22 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
+/**
+ * Creates independent Paging sessions for offset-based data sources.
+ */
 class OffsetPagerFactory @Inject constructor() {
 
+    /**
+     * Creates a session with forward pagination and placeholders disabled.
+     * Paging starts loading when the session's data is collected and presented.
+     *
+     * @param pageSize Requested size for subsequent loads. Defaults to 20.
+     * @param initialLoadSize Requested size for the initial load. Defaults to [pageSize].
+     * @param prefetchDistance Number of items from the loaded edge at which Paging begins
+     *     prefetching. Defaults to 5. Must be positive because placeholders are disabled.
+     * @param loadPage Loader for the query and sort order associated with this session.
+     * @return A session exposing paged items and the latest total reported by the loader.
+     */
     fun <T : Any> create(
         pageSize: Int = DEFAULT_PAGE_SIZE,
         initialLoadSize: Int = pageSize,

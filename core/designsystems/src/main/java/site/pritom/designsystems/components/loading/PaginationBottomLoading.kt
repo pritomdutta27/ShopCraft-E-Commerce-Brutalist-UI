@@ -1,5 +1,6 @@
 package site.pritom.designsystems.components.loading
 
+import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
@@ -29,6 +30,7 @@ import site.pritom.designsystems.R
 import kotlin.time.Duration.Companion.milliseconds
 
 
+@OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
 fun PaginationBottomLoading(
     modifier: Modifier = Modifier,

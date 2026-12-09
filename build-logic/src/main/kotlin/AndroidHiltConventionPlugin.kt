@@ -20,6 +20,8 @@ class AndroidHiltConventionPlugin : Plugin<Project>  {
             dependencies {
                 add("implementation", versionCatalog.lib("hilt-android").get())
                 add("ksp", versionCatalog.lib("hilt-compiler").get())
+                add("ksp", versionCatalog.lib("kotlin-metadata-jvm").get())
+                add("annotationProcessor", versionCatalog.lib("kotlin-metadata-jvm").get())
             }
         }
 
