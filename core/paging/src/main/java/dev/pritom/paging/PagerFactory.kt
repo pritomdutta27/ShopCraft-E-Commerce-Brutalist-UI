@@ -2,6 +2,10 @@ package dev.pritom.paging
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import dev.pritom.paging.offset.OffsetPageLoader
+import dev.pritom.paging.offset.OffsetPagingSource
+import dev.pritom.paging.pagebase.PageBasePageLoader
+import dev.pritom.paging.pagebase.PageBasePagingSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
@@ -9,7 +13,7 @@ import javax.inject.Inject
 /**
  * Creates independent Paging sessions for offset-based data sources.
  */
-class OffsetPagerFactory @Inject constructor() {
+class PagerFactory @Inject constructor() {
 
     /**
      * Creates a session with forward pagination and placeholders disabled.
@@ -22,7 +26,7 @@ class OffsetPagerFactory @Inject constructor() {
      * @param loadPage Loader for the query and sort order associated with this session.
      * @return A session exposing paged items and the latest total reported by the loader.
      */
-    fun <T : Any> create(
+    fun <T : Any> createOffsetBase(
         pageSize: Int = DEFAULT_PAGE_SIZE,
         initialLoadSize: Int = pageSize,
         prefetchDistance: Int = DEFAULT_PREFETCH_DISTANCE,
@@ -40,6 +44,39 @@ class OffsetPagerFactory @Inject constructor() {
             ),
             pagingSourceFactory = {
                 OffsetPagingSource(
+                    loadPage = loadPage,
+                    onTotalLoaded = { count ->
+                        total.value = count
+                    }
+                )
+            }
+        ).flow
+
+        return PagingSession(
+            data = pagingFlow,
+            total = total.asStateFlow()
+        )
+    }
+
+
+    fun <T : Any> createPageBase(
+        pageSize: Int = DEFAULT_PAGE_SIZE,
+        initialLoadSize: Int = pageSize,
+        prefetchDistance: Int = DEFAULT_PREFETCH_DISTANCE,
+        loadPage: PageBasePageLoader<T>
+    ): PagingSession<T> {
+
+        val total = MutableStateFlow<Int?>(null)
+
+        val pagingFlow = Pager(
+            config = PagingConfig(
+                pageSize = pageSize,
+                initialLoadSize = initialLoadSize,
+                prefetchDistance = prefetchDistance,
+                enablePlaceholders = false
+            ),
+            pagingSourceFactory = {
+                PageBasePagingSource(
                     loadPage = loadPage,
                     onTotalLoaded = { count ->
                         total.value = count

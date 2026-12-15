@@ -1,6 +1,6 @@
 package site.pritom.features.home.data.repository
 
-import dev.pritom.paging.OffsetPagerFactory
+import dev.pritom.paging.PagerFactory
 import dev.pritom.paging.PagingSession
 import site.pritom.features.home.data.datasource.ProductRemoteDataSource
 import site.pritom.features.home.data.mapper.toOffsetPage
@@ -17,14 +17,14 @@ import javax.inject.Inject
 
 class ProductRepositoryImpl @Inject constructor(
     private val remoteDataSource: ProductRemoteDataSource,
-    private val pagerFactory: OffsetPagerFactory
+    private val pagerFactory: PagerFactory
 ) : ProductRepository {
 
     override fun getProducts(
         query: ProductQuery
     ): PagingSession<Product> {
 
-        return pagerFactory.create { limit, offset ->
+        return pagerFactory.createOffsetBase { limit, offset ->
 
             safeApiCall {
                 when (query) {

@@ -1,6 +1,6 @@
 package site.pritom.features.home.data.mapper
 
-import dev.pritom.paging.OffsetPage
+import dev.pritom.paging.offset.OffsetPage
 import site.prito.dutta.core.common.ext.firstLetterCapitalize
 import site.pritom.features.home.data.model.ProductDto
 import site.pritom.features.home.data.model.ResponseProductList

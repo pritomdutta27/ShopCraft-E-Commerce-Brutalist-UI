@@ -4,6 +4,8 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingSource.LoadParams
 import androidx.paging.PagingSource.LoadResult
 import androidx.paging.PagingState
+import dev.pritom.paging.offset.OffsetPage
+import dev.pritom.paging.offset.OffsetPagingSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -59,7 +61,8 @@ class OffsetPagingSourceTest {
 
     @Test
     fun `append stops exactly at the reported total`() = runTest {
-        val source = OffsetPagingSource(loadPage = { _, _ -> OffsetPage(listOf("e", "f"), total = 6) })
+        val source =
+            OffsetPagingSource(loadPage = { _, _ -> OffsetPage(listOf("e", "f"), total = 6) })
 
         val result = source.load(LoadParams.Append(key = 4, loadSize = 2, placeholdersEnabled = false))
 
@@ -68,7 +71,8 @@ class OffsetPagingSourceTest {
 
     @Test
     fun `append preserves returned items when they exceed the reported total`() = runTest {
-        val source = OffsetPagingSource(loadPage = { _, _ -> OffsetPage(listOf("e", "f"), total = 5) })
+        val source =
+            OffsetPagingSource(loadPage = { _, _ -> OffsetPage(listOf("e", "f"), total = 5) })
 
         val result = source.load(LoadParams.Append(key = 4, loadSize = 2, placeholdersEnabled = false))
 
