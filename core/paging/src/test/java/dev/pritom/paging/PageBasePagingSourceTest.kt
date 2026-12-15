@@ -1,0 +1,44 @@
+package dev.pritom.paging
+
+import androidx.paging.PagingSource
+import dev.pritom.paging.pagebase.PageBasePage
+import dev.pritom.paging.pagebase.PageBasePagingSource
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PageBasePagingSourceTest {
+
+    @Test
+    fun `initial refresh starts at zero and publishes total`() = runTest {
+        val totals = mutableListOf<Int>()
+        val dataList = listOf("a", "b", "c", "d")
+
+        val source = PageBasePagingSource(
+            loadPage = { limit, page ->
+                assertEquals(4, limit)
+                assertEquals(0, page)
+                PageBasePage(dataList, totalPage = 3, totalItems = 10)
+            },
+            onTotalLoaded = { totals.add(it) }
+        )
+
+        val result = source.load(
+            PagingSource.LoadParams.Refresh(
+                key = 0,
+                loadSize = 4,
+                placeholdersEnabled = false
+            )
+        )
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                dataList,
+                prevKey = null,
+                nextKey = 1
+            ),
+            result
+        )
+        assertEquals(listOf(10), totals)
+    }
+}

@@ -3,6 +3,7 @@ package dev.pritom.paging
 import androidx.paging.LoadState
 import androidx.paging.PagingDataEvent
 import androidx.paging.PagingDataPresenter
+import dev.pritom.paging.offset.OffsetPage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -17,12 +18,12 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OffsetPagerFactoryTest {
-    private val factory = OffsetPagerFactory()
+    private val factory = PagerFactory()
 
     @Test
     fun `session loads lazily and uses the default initial limit`() = runTest {
         val requests = mutableListOf<Request>()
-        val session = factory.create { limit, offset ->
+        val session = factory.createOffsetBase  { limit, offset ->
             requests.add(Request(limit, offset))
             OffsetPage(emptyList<Int>(), total = 0)
         }
@@ -40,7 +41,7 @@ class OffsetPagerFactoryTest {
     @Test
     fun `item access appends with configured limit and updates total without placeholders`() = runTest {
         val requests = mutableListOf<Request>()
-        val session = factory.create(pageSize = 2, initialLoadSize = 3, prefetchDistance = 1) { limit, offset ->
+        val session = factory.createOffsetBase(pageSize = 2, initialLoadSize = 3, prefetchDistance = 1) { limit, offset ->
             requests.add(Request(limit, offset))
             when (offset) {
                 0 -> OffsetPage(listOf(0, 1, 2), total = 8)
@@ -70,7 +71,7 @@ class OffsetPagerFactoryTest {
     fun `retry after initial failure loads the same offset and publishes total`() = runTest {
         val failure = IllegalStateException("temporary load failure")
         val requests = mutableListOf<Request>()
-        val session = factory.create(pageSize = 2) { limit, offset ->
+        val session = factory.createOffsetBase(pageSize = 2) { limit, offset ->
             requests.add(Request(limit, offset))
             if (requests.size == 1) throw failure
             OffsetPage(listOf(7), total = 1)
@@ -91,7 +92,7 @@ class OffsetPagerFactoryTest {
     @Test
     fun `refresh restarts at zero and leaves other sessions independent`() = runTest {
         val requests = mutableListOf<Request>()
-        val session = factory.create(pageSize = 2, prefetchDistance = 1) { limit, offset ->
+        val session = factory.createOffsetBase(pageSize = 2, prefetchDistance = 1) { limit, offset ->
             requests.add(Request(limit, offset))
             when (requests.size) {
                 1 -> OffsetPage(listOf(0, 1), total = 3)
@@ -99,7 +100,7 @@ class OffsetPagerFactoryTest {
                 else -> OffsetPage(listOf(9), total = 1)
             }
         }
-        val otherSession = factory.create { _, _ -> OffsetPage(listOf(8), total = 1) }
+        val otherSession = factory.createOffsetBase { _, _ -> OffsetPage(listOf(8), total = 1) }
         val presenter = collect(session)
         val otherPresenter = collect(otherSession)
 

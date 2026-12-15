@@ -1,4 +1,4 @@
-package dev.pritom.paging
+package dev.pritom.paging.offset
 
 /**
  * One slice of an offset-paginated result set.

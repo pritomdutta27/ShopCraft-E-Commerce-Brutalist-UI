@@ -1,19 +1,11 @@
-package dev.pritom.paging
+package dev.pritom.paging.pagebase
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import kotlin.coroutines.cancellation.CancellationException
 
-
-/**
- * A forward-only [PagingSource] whose keys are zero-based item offsets.
- *
- * @param loadPage Loads the slice for a requested size and offset.
- * @param onTotalLoaded Receives the reported total after each successful loader call,
- *     including empty pages.
- */
-class OffsetPagingSource<T : Any>(
-    private val loadPage: OffsetPageLoader<T>,
+class PageBasePagingSource <T : Any>(
+    private val loadPage: PageBasePageLoader<T>,
     private val onTotalLoaded: (Int) -> Unit = {}
 ) : PagingSource<Int, T>() {
 
@@ -28,28 +20,31 @@ class OffsetPagingSource<T : Any>(
         params: LoadParams<Int>
     ): LoadResult<Int, T> {
 
-        val offset = params.key ?: STARTING_OFFSET
+        val pageNumber = params.key ?: STARTING_PAGE_INDEX
         val limit = params.loadSize
 
         return try {
 
-            val page = loadPage(limit, offset)
+            val page = loadPage(limit, pageNumber)
 
-            val nextOffset = offset + page.items.size
 
             val endOfPaginationReached =
                 page.items.isEmpty() ||
-                        nextOffset >= page.total
+                        pageNumber >= page.totalPage
 
-            onTotalLoaded(page.total)
+            onTotalLoaded(page.totalItems)
 
             LoadResult.Page(
                 data = page.items,
-                prevKey = null,
+                prevKey = if (pageNumber == STARTING_PAGE_INDEX) {
+                    null
+                } else {
+                    pageNumber - 1
+                },
                 nextKey = if (endOfPaginationReached) {
                     null
                 } else {
-                    nextOffset
+                    pageNumber + 1
                 }
             )
 
@@ -60,12 +55,13 @@ class OffsetPagingSource<T : Any>(
         }
     }
 
-    /** Returns `null` so each refresh starts at offset zero, regardless of the current anchor. */
-    override fun getRefreshKey(
-        state: PagingState<Int, T>
-    ): Int? = null
-
+    override fun getRefreshKey(state: PagingState<Int, T>): Int? {
+        return state.anchorPosition?.let { anchorPosition ->
+            val anchorPage = state.closestPageToPosition(anchorPosition)
+            anchorPage?.prevKey?.plus(1) ?: anchorPage?.nextKey?.minus(1)
+        }
+    }
     private companion object {
-        const val STARTING_OFFSET = 0
+        const val STARTING_PAGE_INDEX = 0
     }
 }
