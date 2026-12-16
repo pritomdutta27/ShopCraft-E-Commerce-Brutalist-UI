@@ -6,7 +6,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 
 /**
- * A forward-only [PagingSource] whose keys are zero-based item offsets.
+ * Offset Paging forward-only [PagingSource] whose keys are zero-based item offsets.
  *
  * @param loadPage Loads the slice for a requested size and offset.
  * @param onTotalLoaded Receives the reported total after each successful loader call,

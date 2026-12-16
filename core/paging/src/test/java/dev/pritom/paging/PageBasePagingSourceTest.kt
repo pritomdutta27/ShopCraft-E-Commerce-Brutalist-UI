@@ -41,4 +41,31 @@ class PageBasePagingSourceTest {
         )
         assertEquals(listOf(10), totals)
     }
+
+    @Test
+    fun `append returns correct previous and next page keys`() = runTest {
+        val dataList = listOf("a", "b")
+
+        val source = PageBasePagingSource(
+            loadPage = { limit, page ->
+                assertEquals(5,limit)
+                assertEquals(2, page)
+                PageBasePage(dataList, totalPage = 3, totalItems = 10)
+            }
+        )
+        val result = source.load(PagingSource.LoadParams.Refresh(
+            key = 2,
+            loadSize = 5,
+            placeholdersEnabled = false
+        ))
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                dataList,
+                prevKey = 1,
+                nextKey = 3
+            ),
+            result
+        )
+    }
 }

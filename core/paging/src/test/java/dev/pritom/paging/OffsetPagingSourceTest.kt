@@ -14,6 +14,10 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.fail
 import org.junit.Test
 
+/*
+* Short page means the API returns fewer items than requested.
+* */
+
 class OffsetPagingSourceTest {
     @Test
     fun `initial refresh starts at zero and publishes total`() = runTest {
@@ -33,6 +37,10 @@ class OffsetPagingSourceTest {
         assertEquals(listOf(10), totals)
     }
 
+    /*
+    * A short page should advance the offset by the number of items received,
+    * not the requested page size, to avoid skipping items.
+    * */
     @Test
     fun `short append advances by items received instead of requested size`() = runTest {
         val source = OffsetPagingSource(loadPage = { limit, offset ->
