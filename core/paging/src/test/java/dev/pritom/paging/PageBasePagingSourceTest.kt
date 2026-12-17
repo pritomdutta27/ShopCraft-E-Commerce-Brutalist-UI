@@ -1,12 +1,20 @@
 package dev.pritom.paging
 
+import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
+import androidx.paging.PagingSource.LoadResult
+import androidx.paging.PagingState
+import dev.pritom.paging.offset.OffsetPagingSource
 import dev.pritom.paging.pagebase.PageBasePage
 import dev.pritom.paging.pagebase.PageBasePagingSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.test.assertNotNull
 import kotlin.test.assertSame
+import kotlin.test.fail
 
 class PageBasePagingSourceTest {
 
@@ -171,6 +179,57 @@ class PageBasePagingSourceTest {
 
         assertSame(failure, (result as PagingSource.LoadResult.Error).throwable)
         assertEquals(emptyList<Int>(), totals)
+    }
+
+    @Test
+    fun `loader cancellation propagates without publishing a total`() = runTest {
+        val failure = CancellationException("load cancel")
+
+        val source = PageBasePagingSource<String>(
+            loadPage = {_,_->
+                throw failure
+            },
+            onTotalLoaded = {
+                fail("Cancelled loads must not publish a total")
+            }
+        )
+
+        try {
+            source.load(
+                PagingSource.LoadParams.Refresh(
+                    key = 0,
+                    loadSize = 5,
+                    placeholdersEnabled = false
+                )
+            )
+            fail("Expected load to throw a CancellationException")
+        } catch (e: CancellationException){
+            assertSame(failure, e)
+        }
+    }
+
+    @Test
+    fun `refresh returns the page containing the anchor position`() {
+        val source = PageBasePagingSource<String>(
+            loadPage = { _, _ -> error("Unexpected load") }
+        )
+        val state = PagingState<Int, String>(
+            pages = listOf(
+                LoadResult.Page(
+                    data = listOf("e", "f"),
+                    prevKey = 4,
+                    nextKey = 6
+                )
+            ),
+            anchorPosition = 1,
+            config = PagingConfig(
+                pageSize = 2,
+                enablePlaceholders = false
+            ),
+            leadingPlaceholderCount = 0
+        )
+
+        assertEquals(5, source.getRefreshKey(state))
     }
 
 }
