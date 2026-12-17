@@ -6,6 +6,7 @@ import dev.pritom.paging.pagebase.PageBasePagingSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import kotlin.test.assertSame
 
 class PageBasePagingSourceTest {
 
@@ -152,6 +153,24 @@ class PageBasePagingSourceTest {
         )
     }
 
+    @Test
+    fun `loader failure preserves exception and does not publish a total`() = runTest {
+        val failure = IllegalStateException("load failed")
+        val totals = mutableListOf<Int>()
+        val source = PageBasePagingSource<String>(
+            loadPage = { _, _ -> throw failure },
+            onTotalLoaded = {totals.add(it)}
+        )
+        val result = source.load(
+            PagingSource.LoadParams.Refresh(
+                key = 0,
+                loadSize = 5,
+                placeholdersEnabled = false
+            )
+        )
 
+        assertSame(failure, (result as PagingSource.LoadResult.Error).throwable)
+        assertEquals(emptyList<Int>(), totals)
+    }
 
 }
