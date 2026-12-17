@@ -48,16 +48,18 @@ class PageBasePagingSourceTest {
 
         val source = PageBasePagingSource(
             loadPage = { limit, page ->
-                assertEquals(5,limit)
+                assertEquals(5, limit)
                 assertEquals(2, page)
                 PageBasePage(dataList, totalPage = 3, totalItems = 10)
             }
         )
-        val result = source.load(PagingSource.LoadParams.Append(
-            key = 2,
-            loadSize = 5,
-            placeholdersEnabled = false
-        ))
+        val result = source.load(
+            PagingSource.LoadParams.Append(
+                key = 2,
+                loadSize = 5,
+                placeholdersEnabled = false
+            )
+        )
 
         assertEquals(
             PagingSource.LoadResult.Page(
@@ -71,18 +73,19 @@ class PageBasePagingSourceTest {
 
     @Test
     fun `append stop exactly at the page`() = runTest {
-        val dataList = listOf("a","b")
+        val dataList = listOf("a", "b")
         val source = PageBasePagingSource(
-            loadPage = {_,_->
+            loadPage = { _, _ ->
                 PageBasePage(dataList, 3, 5)
             }
         )
         val result = source.load(
             PagingSource.LoadParams.Append(
-            key = 3,
-            loadSize = 5,
-            placeholdersEnabled = false
-        ))
+                key = 3,
+                loadSize = 5,
+                placeholdersEnabled = false
+            )
+        )
 
         assertEquals(
             PagingSource.LoadResult.Page(
@@ -100,7 +103,7 @@ class PageBasePagingSourceTest {
         val dataList = listOf("e", "f")
 
         val source = PageBasePagingSource(
-            loadPage = {_,_->
+            loadPage = { _, _ ->
                 PageBasePage(dataList, 2, 4)
             }
         )
@@ -116,6 +119,33 @@ class PageBasePagingSourceTest {
             PagingSource.LoadResult.Page(
                 dataList,
                 prevKey = 2,
+                nextKey = null
+            ),
+            result
+        )
+    }
+
+    @Test
+    fun `empty append terminates even when the reported total is higher`() = runTest {
+        val dataList = emptyList<String>()
+
+        val source = PageBasePagingSource(
+            loadPage = { _, _ ->
+                PageBasePage(items = emptyList<String>(), totalPage = 4, totalItems = 10)
+            }
+        )
+        val result = source.load(
+            PagingSource.LoadParams.Append(
+                key = 2,
+                loadSize = 5,
+                placeholdersEnabled = false
+            )
+        )
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                data = dataList,
+                prevKey = 1,
                 nextKey = null
             ),
             result
