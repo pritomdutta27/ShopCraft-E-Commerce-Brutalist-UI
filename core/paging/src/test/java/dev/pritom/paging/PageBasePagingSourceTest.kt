@@ -53,7 +53,7 @@ class PageBasePagingSourceTest {
                 PageBasePage(dataList, totalPage = 3, totalItems = 10)
             }
         )
-        val result = source.load(PagingSource.LoadParams.Refresh(
+        val result = source.load(PagingSource.LoadParams.Append(
             key = 2,
             loadSize = 5,
             placeholdersEnabled = false
@@ -77,7 +77,8 @@ class PageBasePagingSourceTest {
                 PageBasePage(dataList, 3, 5)
             }
         )
-        val result = source.load(PagingSource.LoadParams.Refresh(
+        val result = source.load(
+            PagingSource.LoadParams.Append(
             key = 3,
             loadSize = 5,
             placeholdersEnabled = false
@@ -92,4 +93,35 @@ class PageBasePagingSourceTest {
             result
         )
     }
+
+    // pageNumber > page total
+    @Test
+    fun `append preserves returned items when they exceed the reported total page`() = runTest {
+        val dataList = listOf("e", "f")
+
+        val source = PageBasePagingSource(
+            loadPage = {_,_->
+                PageBasePage(dataList, 2, 4)
+            }
+        )
+        val result = source.load(
+            PagingSource.LoadParams.Append(
+                key = 3,
+                loadSize = 2,
+                placeholdersEnabled = false
+            )
+        )
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                dataList,
+                prevKey = 2,
+                nextKey = null
+            ),
+            result
+        )
+    }
+
+
+
 }
