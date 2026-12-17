@@ -33,7 +33,7 @@ class PageBasePagingSource <T : Any>(
             val page = loadPage(limit, pageNumber)
 
             val endOfPaginationReached =
-                page.items.isEmpty() || pageNumber >= page.totalPage
+                page.items.isEmpty() || pageNumber >= (page.totalPage - 1)
 
             onTotalLoaded(page.totalItems)
 

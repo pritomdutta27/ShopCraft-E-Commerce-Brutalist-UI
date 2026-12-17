@@ -4,7 +4,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.PagingSource.LoadResult
 import androidx.paging.PagingState
-import dev.pritom.paging.offset.OffsetPagingSource
 import dev.pritom.paging.pagebase.PageBasePage
 import dev.pritom.paging.pagebase.PageBasePagingSource
 import kotlinx.coroutines.test.runTest
@@ -12,14 +11,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.fail
 
 class PageBasePagingSourceTest {
 
     @Test
-    fun `initial refresh starts at zero and publishes total`() = runTest {
+    fun `initial refresh with null key uses starting index and publishes total`() = runTest {
         val totals = mutableListOf<Int>()
         val dataList = listOf("a", "b", "c", "d")
 
@@ -34,7 +32,7 @@ class PageBasePagingSourceTest {
 
         val result = source.load(
             PagingSource.LoadParams.Refresh(
-                key = 0,
+                key = null,
                 loadSize = 4,
                 placeholdersEnabled = false
             )
@@ -52,6 +50,33 @@ class PageBasePagingSourceTest {
     }
 
     @Test
+    fun `initial refresh on single page dataset sets nextKey to null`() = runTest {
+        val dataList = listOf("a", "b")
+        val source = PageBasePagingSource(
+            loadPage = { _, _ ->
+                PageBasePage(dataList, totalPage = 1, totalItems = 2)
+            }
+        )
+
+        val result = source.load(
+            PagingSource.LoadParams.Refresh(
+                key = null,
+                loadSize = 4,
+                placeholdersEnabled = false
+            )
+        )
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                dataList,
+                prevKey = null,
+                nextKey = null
+            ),
+            result
+        )
+    }
+
+    @Test
     fun `append returns correct previous and next page keys`() = runTest {
         val dataList = listOf("a", "b")
 
@@ -59,11 +84,40 @@ class PageBasePagingSourceTest {
             loadPage = { limit, page ->
                 assertEquals(5, limit)
                 assertEquals(2, page)
-                PageBasePage(dataList, totalPage = 3, totalItems = 10)
+                PageBasePage(dataList, totalPage = 4, totalItems = 10)
             }
         )
         val result = source.load(
             PagingSource.LoadParams.Append(
+                key = 2,
+                loadSize = 5,
+                placeholdersEnabled = false
+            )
+        )
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                dataList,
+                prevKey = 1,
+                nextKey = 3
+            ),
+            result
+        )
+    }
+
+    @Test
+    fun `prepend returns correct previous and next page keys`() = runTest {
+        val dataList = listOf("c", "d")
+
+        val source = PageBasePagingSource(
+            loadPage = { limit, page ->
+                assertEquals(5, limit)
+                assertEquals(2, page)
+                PageBasePage(dataList, totalPage = 4, totalItems = 10)
+            }
+        )
+        val result = source.load(
+            PagingSource.LoadParams.Prepend(
                 key = 2,
                 loadSize = 5,
                 placeholdersEnabled = false
@@ -106,7 +160,6 @@ class PageBasePagingSourceTest {
         )
     }
 
-    // pageNumber > page total
     @Test
     fun `append preserves returned items when they exceed the reported total page`() = runTest {
         val dataList = listOf("e", "f")
@@ -167,7 +220,7 @@ class PageBasePagingSourceTest {
         val totals = mutableListOf<Int>()
         val source = PageBasePagingSource<String>(
             loadPage = { _, _ -> throw failure },
-            onTotalLoaded = {totals.add(it)}
+            onTotalLoaded = { totals.add(it) }
         )
         val result = source.load(
             PagingSource.LoadParams.Refresh(
@@ -186,7 +239,7 @@ class PageBasePagingSourceTest {
         val failure = CancellationException("load cancel")
 
         val source = PageBasePagingSource<String>(
-            loadPage = {_,_->
+            loadPage = { _, _ ->
                 throw failure
             },
             onTotalLoaded = {
@@ -203,13 +256,13 @@ class PageBasePagingSourceTest {
                 )
             )
             fail("Expected load to throw a CancellationException")
-        } catch (e: CancellationException){
+        } catch (e: CancellationException) {
             assertSame(failure, e)
         }
     }
 
     @Test
-    fun `refresh returns the page containing the anchor position`() {
+    fun `getRefreshKey returns page calculated from anchor position prevKey`() {
         val source = PageBasePagingSource<String>(
             loadPage = { _, _ -> error("Unexpected load") }
         )
@@ -232,4 +285,39 @@ class PageBasePagingSourceTest {
         assertEquals(5, source.getRefreshKey(state))
     }
 
+    @Test
+    fun `getRefreshKey returns null when anchorPosition is null`() {
+        val source = PageBasePagingSource<String>(
+            loadPage = { _, _ -> error("Unexpected load") }
+        )
+        val state = PagingState<Int, String>(
+            pages = emptyList(),
+            anchorPosition = null,
+            config = PagingConfig(pageSize = 2, enablePlaceholders = false),
+            leadingPlaceholderCount = 0
+        )
+
+        assertNull(source.getRefreshKey(state))
+    }
+
+    @Test
+    fun `getRefreshKey calculates page from nextKey when prevKey is null`() {
+        val source = PageBasePagingSource<String>(
+            loadPage = { _, _ -> error("Unexpected load") }
+        )
+        val state = PagingState<Int, String>(
+            pages = listOf(
+                LoadResult.Page(
+                    data = listOf("a", "b"),
+                    prevKey = null,
+                    nextKey = 1
+                )
+            ),
+            anchorPosition = 0,
+            config = PagingConfig(pageSize = 2, enablePlaceholders = false),
+            leadingPlaceholderCount = 0
+        )
+
+        assertEquals(0, source.getRefreshKey(state))
+    }
 }
