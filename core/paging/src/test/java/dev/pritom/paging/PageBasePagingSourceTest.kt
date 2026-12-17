@@ -68,4 +68,28 @@ class PageBasePagingSourceTest {
             result
         )
     }
+
+    @Test
+    fun `append stop exactly at the page`() = runTest {
+        val dataList = listOf("a","b")
+        val source = PageBasePagingSource(
+            loadPage = {_,_->
+                PageBasePage(dataList, 3, 5)
+            }
+        )
+        val result = source.load(PagingSource.LoadParams.Refresh(
+            key = 3,
+            loadSize = 5,
+            placeholdersEnabled = false
+        ))
+
+        assertEquals(
+            PagingSource.LoadResult.Page(
+                dataList,
+                prevKey = 2,
+                nextKey = null
+            ),
+            result
+        )
+    }
 }
