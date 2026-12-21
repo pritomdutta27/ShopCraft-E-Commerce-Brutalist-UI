@@ -8,6 +8,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:common"))
     implementation(libs.androidx.compose.animation.graphics)
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.material.icons.extended)

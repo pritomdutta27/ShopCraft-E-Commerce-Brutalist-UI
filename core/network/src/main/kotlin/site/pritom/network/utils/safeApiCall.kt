@@ -3,10 +3,12 @@ package site.pritom.network.utils
 import retrofit2.HttpException
 import retrofit2.Response
 import site.prito.dutta.core.common.NetworkError
+import site.prito.dutta.core.common.NetworkException
 import site.prito.dutta.core.common.NetworkResult
 import site.pritom.network.interceptor.NoInternetException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Created by Pritom Dutta on 30/9/26 */
 
@@ -18,7 +20,12 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T
             if (body != null) {
                 NetworkResult.Success(body)
             } else {
-                NetworkResult.Error(NetworkError.ServerError(response.code(), "Empty response body"))
+                NetworkResult.Error(
+                    NetworkError.ServerError(
+                        response.code(),
+                        "Empty response body"
+                    )
+                )
             }
         } else {
             val code = response.code()
@@ -32,7 +39,7 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T
     } catch (e: NoInternetException) {
         NetworkResult.Error(NetworkError.NoInternet)
     } catch (e: SocketTimeoutException) {
-        NetworkResult.Error(NetworkError.Timeout)
+        NetworkResult.Error(error = NetworkError.Timeout, cause = e)
     } catch (e: HttpException) {
         if (e.code() == 401 || e.code() == 403) {
             NetworkResult.Error(NetworkError.Unauthorized(e.message()))
@@ -42,26 +49,11 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T
     } catch (e: SecurityException) {
         // Handle encryption/decryption issues during the call (e.g. in Interceptors)
         NetworkResult.Error(NetworkError.Unauthorized("Security error: ${e.localizedMessage}"))
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: IOException) {
         NetworkResult.Error(NetworkError.NoInternet)
     } catch (e: Exception) {
         NetworkResult.Error(NetworkError.Unknown(e))
-    }
-}
-
-
-inline fun <T, R> NetworkResult<T>.map(transform: (T) -> R): NetworkResult<R> {
-    return when (this) {
-        is NetworkResult.Success -> NetworkResult.Success(transform(data))
-        is NetworkResult.Error -> this
-    }
-}
-
-fun <T> NetworkResult<T>.getOrThrow(): T {
-    return when (this) {
-        is NetworkResult.Success -> data
-        is NetworkResult.Error -> {
-            throw Exception(error.toString())
-        }
     }
 }
