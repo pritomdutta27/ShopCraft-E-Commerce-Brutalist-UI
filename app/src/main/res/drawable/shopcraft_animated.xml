@@ -1,0 +1,1 @@
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/shopcraft_logo"><target android:name="shadow" android:animation="@animator/shopcraft_shadow"/><target android:name="bee" android:animation="@animator/shopcraft_bee"/><target android:name="type" android:animation="@animator/shopcraft_type"/></animated-vector>
