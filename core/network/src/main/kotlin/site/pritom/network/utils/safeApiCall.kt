@@ -7,6 +7,7 @@ import site.prito.dutta.core.common.NetworkResult
 import site.pritom.network.interceptor.NoInternetException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import kotlin.coroutines.cancellation.CancellationException
 
 /** Created by Pritom Dutta on 30/9/26 */
 
@@ -44,6 +45,8 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T
         NetworkResult.Error(NetworkError.Unauthorized("Security error: ${e.localizedMessage}"))
     } catch (e: IOException) {
         NetworkResult.Error(NetworkError.NoInternet)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         NetworkResult.Error(NetworkError.Unknown(e))
     }
