@@ -53,6 +53,8 @@ suspend fun <T> safeApiCall(apiCall: suspend () -> Response<T>): NetworkResult<T
         throw e
     } catch (e: IOException) {
         NetworkResult.Error(NetworkError.NoInternet)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         NetworkResult.Error(NetworkError.Unknown(e))
     }

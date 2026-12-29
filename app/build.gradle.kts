@@ -17,4 +17,6 @@ android {
 
 dependencies {
     implementation(project(":core:common"))
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.animation.graphics)
 }

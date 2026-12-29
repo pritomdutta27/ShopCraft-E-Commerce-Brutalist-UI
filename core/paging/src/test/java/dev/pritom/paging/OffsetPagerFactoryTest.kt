@@ -15,11 +15,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
-
+/** Created by Pritom Dutta on 17/12/26 */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OffsetPagerFactoryTest {
     private val factory = PagerFactory()
 
+   /* Verify that creating a session does not trigger a request and that
+      collecting it starts the initial load with default parameters.
+    */
     @Test
     fun `session loads lazily and uses the default initial limit`() = runTest {
         val requests = mutableListOf<Request>()

@@ -6,6 +6,7 @@ android {
     namespace = "site.pritom.network"
 }
 
-dependencies{
+dependencies {
     implementation(project(":core:common"))
+    testImplementation(libs.kotlinx.coroutines.test)
 }
